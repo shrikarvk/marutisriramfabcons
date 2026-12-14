@@ -579,6 +579,73 @@ body.lb-open { overflow: hidden; }
   .header-call-text { display: none; }
 }
 
+/* ---------- Motion ----------
+   Hero copy rises in beside the drawing; the rest of the page reveals as it
+   scrolls into view. script.js adds .reveal only when motion is allowed, so
+   without JS (or with reduced motion) everything is simply visible. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy > * { animation: rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+  .hero-copy > :nth-child(2) { animation-delay: .08s; }
+  .hero-copy > :nth-child(3) { animation-delay: .18s; }
+  .hero-copy > :nth-child(4) { animation-delay: .26s; }
+  .hero-copy > :nth-child(5) { animation-delay: .36s; }
+  .hero-copy > :nth-child(6) { animation-delay: .46s; }
+  .sheet { animation: appear .6s ease .1s both; }
+  .wa-float { animation: pop .5s cubic-bezier(.3, 1.4, .5, 1) 1.6s both; }
+
+  .reveal {
+    opacity: 0; transform: translateY(22px);
+    transition: opacity .6s ease, transform .7s cubic-bezier(.2, .7, .2, 1);
+    transition-delay: var(--d, 0s);
+  }
+  .reveal.is-in { opacity: 1; transform: none; }
+
+  /* Underlines under the service schedules draw across */
+  .schedule h3 { position: relative; }
+  .schedule.reveal h3 { border-bottom-color: transparent; }
+  .schedule h3::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -2.5px; height: 2.5px;
+    background: var(--graphite); transform-origin: left; transform: scaleX(1);
+  }
+  .schedule-fab h3::after { background: var(--oxide); }
+  .schedule.reveal h3::after { transform: scaleX(0); transition: transform .9s cubic-bezier(.6, .1, .2, 1) calc(var(--d, 0s) + .2s); }
+  .schedule.reveal.is-in h3::after { transform: scaleX(1); }
+
+  /* Route strip: the dashed road draws from Dharwad to Hangal, stops drop in */
+  .route.reveal { opacity: 1; transform: none; }
+  .route.reveal::before { transform-origin: left; transform: scaleX(0); transition: transform 1.2s cubic-bezier(.6, .1, .2, 1); }
+  .route.reveal.is-in::before { transform: scaleX(1); }
+  .route.reveal .stop { opacity: 0; transition: opacity .4s ease; }
+  .route.reveal.is-in .stop { opacity: 1; }
+  .route.reveal.is-in .stop-town { transition-delay: .35s; }
+  .route.reveal.is-in .stop-works { transition-delay: 1.05s; }
+
+  /* Process steps: the number bubble pops as each step arrives */
+  .steps li.reveal::before { transform: scale(.6); transition: transform .5s cubic-bezier(.3, 1.5, .5, 1) calc(var(--d, 0s) + .15s); }
+  .steps li.reveal.is-in::before { transform: none; }
+
+  /* Hover: small, physical lifts */
+  .btn { transition: background-color .15s, color .15s, border-color .15s, transform .15s, box-shadow .15s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .place { transition: transform .25s ease, box-shadow .25s ease; }
+  .place.reveal { transition: opacity .6s ease var(--d, 0s), transform .7s cubic-bezier(.2, .7, .2, 1) var(--d, 0s), box-shadow .25s ease; }
+  .place:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -18px rgba(38, 43, 48, .45); }
+  .reasons .icon { transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+  .reasons li:hover .icon { transform: scale(1.12) rotate(-4deg); }
+  .work-item a::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 0 0 var(--oxide); transition: box-shadow .25s ease;
+  }
+  .work-item a:hover::after { box-shadow: inset 0 0 0 3px var(--oxide); }
+  .wa-fab { transition: background-color .15s, transform .2s ease; }
+  .wa-fab:hover { transform: scale(1.06); }
+  .site-header { transition: box-shadow .25s ease; }
+}
+.site-header.is-scrolled { box-shadow: 0 8px 20px -14px rgba(38, 43, 48, .35); }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

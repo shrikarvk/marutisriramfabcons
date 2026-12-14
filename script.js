@@ -97,6 +97,50 @@
     });
   }
 
+  // Header shadow once the page has scrolled
+  var header = document.querySelector(".site-header");
+  if (header) {
+    var onScroll = function () { header.classList.toggle("is-scrolled", window.scrollY > 8); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  // Scroll reveal: only when motion is allowed and the browser supports it.
+  // Groups stagger their children by a short delay each.
+  var motionOK = window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  if (motionOK && "IntersectionObserver" in window) {
+    var targets = [];
+    var add = function (sel, step) {
+      document.querySelectorAll(sel).forEach(function (group) {
+        if (step === undefined) { targets.push(group); return; }
+        Array.prototype.forEach.call(group.children, function (el, i) {
+          el.style.setProperty("--d", (Math.min(i, 6) * step).toFixed(2) + "s");
+          targets.push(el);
+        });
+      });
+    };
+    add(".section-head, .contact-intro, .enquiry, .photo-frame, .about-copy, .feedback, .work-group, .route");
+    add(".schedules", .12);
+    add(".work-grid", .06);
+    add(".reasons", .07);
+    add(".reviews", .1);
+    add(".steps", .1);
+    add(".places", .1);
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("is-in");
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+
+    targets.forEach(function (el) {
+      el.classList.add("reveal");
+      io.observe(el);
+    });
+  }
+
   // Enquiry form: builds a WhatsApp message and opens it
   var form = document.getElementById("enquiry");
   if (form) {
